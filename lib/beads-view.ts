@@ -162,27 +162,6 @@ export function makeIndex(beads: Bead[]): Map<string, Bead> {
   return m;
 }
 
-/**
- * Every ancestor id above `b`, walking the `parent` chain nearest-first.
- * Excludes `b` itself.
- *
- * The visited set is a cycle guard, not a micro-optimisation: a parent chain
- * that loops (bad import, hand-edited db, a bead reparented onto its own
- * descendant) would otherwise spin forever, and this runs per bead on every
- * filter keystroke.
- */
-export function ancestorIds(b: Bead, index: Map<string, Bead>): string[] {
-  const out: string[] = [];
-  const seen = new Set<string>([b.id]);
-  let id: string | null | undefined = b.parent;
-  while (id && !seen.has(id)) {
-    seen.add(id);
-    out.push(id);
-    id = index.get(id)?.parent;
-  }
-  return out;
-}
-
 export function isBlocked(b: Bead, index: Map<string, Bead>): boolean {
   if (b.status === "blocked") return true;
   if (b.status !== "open") return false;
@@ -217,6 +196,32 @@ export function blockingDeps(b: Bead, index: Map<string, Bead>): string[] {
 export function parentOf(b: Bead, index: Map<string, Bead>): Bead | null {
   const d = (b.dependencies ?? []).find((x) => x.type === "parent-child");
   return d ? index.get(d.depends_on_id) ?? null : null;
+}
+
+/**
+ * Every ancestor id above `b`, nearest first. Excludes `b` itself.
+ *
+ * Built on parentOf() rather than repeating the edge lookup, and deliberately
+ * sited next to it: an earlier version of this walked `bead.parent` and matched
+ * NOTHING on board/list data, because `bd export --json` — which is what list()
+ * runs — omits that field entirely and expresses hierarchy only as parent-child
+ * edges. See parentOf's note above.
+ *
+ * The visited set is a cycle guard, not a micro-optimisation: a parent chain
+ * that loops (bad import, hand-edited db, a bead reparented onto its own
+ * descendant) would otherwise spin forever, and this runs per bead on every
+ * filter keystroke.
+ */
+export function ancestorIds(b: Bead, index: Map<string, Bead>): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>([b.id]);
+  let cur = parentOf(b, index);
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    out.push(cur.id);
+    cur = parentOf(cur, index);
+  }
+  return out;
 }
 
 /**
