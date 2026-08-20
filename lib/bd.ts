@@ -12,6 +12,7 @@ import {
   type DepType,
 } from "./schema";
 import type { BeadsStore, DoctorInfo } from "./store";
+import type { LintFinding } from "./health";
 
 const pExecFile = promisify(execFile);
 const BD_BIN = process.env.BD_BIN || "bd";
@@ -298,6 +299,23 @@ export function createBdStore(repoPath: string): BeadsStore {
         await runBdRaw(["label", "add", id, "archived"], rw(actor));
         return show(id);
       });
+    },
+
+    /** `bd lint --json` -> the per-bead template warnings. */
+    async lint(): Promise<LintFinding[]> {
+      const d = await runBdJson<{ results?: LintFinding[] } | LintFinding[]>(["lint"], ro);
+      if (Array.isArray(d)) return d;
+      return d?.results ?? [];
+    },
+
+    /**
+     * `bd dep cycles --json`. The payload shape when cycles EXIST is unverified
+     * (this board has none and one cannot be created to order), so it is passed
+     * through untyped rather than parsed into a shape that may be wrong.
+     */
+    async cycles(): Promise<unknown[]> {
+      const d = await runBdJson<unknown>(["dep", "cycles"], ro);
+      return Array.isArray(d) ? d : [];
     },
 
     async doctor(): Promise<DoctorInfo> {

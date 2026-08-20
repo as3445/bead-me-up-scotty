@@ -1,5 +1,6 @@
 import "server-only";
 import type { Bead, CreateInput, UpdateInput, DepType } from "./schema";
+import type { LintFinding } from "./health";
 import { getProject, touchProject, DEMO_PROJECT, ConfigError } from "./config";
 import { createBdStore, isBdAvailable } from "./bd";
 import { demoStore } from "./demo-store";
@@ -37,6 +38,10 @@ export interface BeadsStore {
   createGate(blocks: string, reason: string | undefined, actor: string): Promise<Bead>;
   removeLabel(id: string, label: string, actor: string): Promise<Bead>;
   archive(id: string, actor: string): Promise<Bead>;
+  /** Template warnings per bead (`bd lint`). Empty for stores without lint. */
+  lint(): Promise<LintFinding[]>;
+  /** Dependency cycles (`bd dep cycles`); opaque payload, count is what matters. */
+  cycles(): Promise<unknown[]>;
   doctor(): Promise<DoctorInfo>;
 }
 

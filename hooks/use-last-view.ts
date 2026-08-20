@@ -10,6 +10,7 @@ const VIEWS: View[] = [
   "insights",
   "activity",
   "needsyou",
+  "health",
   "achievements",
   "publish",
   "settings",

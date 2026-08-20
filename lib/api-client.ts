@@ -1,5 +1,12 @@
 import type { Bead, CreateInput, UpdateInput, DepType } from "./schema";
+import type { LintFinding, StructuralFinding } from "./health";
 import type { UpdateStatus, UpdateResult } from "./update-types";
+
+export interface HealthResponse {
+  lint: LintFinding[];
+  cycles: unknown[];
+  structural: StructuralFinding[];
+}
 
 export interface Meta {
   kind: "bd" | "demo";
@@ -190,6 +197,7 @@ export const api = {
   archive: (projectId: string, id: string) =>
     request<Bead>(`${base(projectId)}/beads/${enc(id)}/archive`, { method: "POST" }),
   doctor: (projectId: string) => request<DoctorResponse>(`${base(projectId)}/doctor`),
+  health: (projectId: string) => request<HealthResponse>(`${base(projectId)}/health`),
 
   activity: (projectId: string) => request<ActivityResponse>(`${base(projectId)}/activity`),
 

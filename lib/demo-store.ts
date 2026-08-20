@@ -149,6 +149,14 @@ export const demoStore: BeadsStore = {
     b.updated_at = nowIso();
     return { ...b };
   },
+  // The demo store has no bd behind it, so there is nothing to lint and no
+  // dependency graph to check. Empty, not an error.
+  async lint() {
+    return [];
+  },
+  async cycles() {
+    return [];
+  },
   async doctor(): Promise<DoctorInfo> {
     return {
       kind: "demo",
