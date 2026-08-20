@@ -8,21 +8,25 @@ import { type Filters, emptyFilters, toggleStr, toggleNum } from "@/lib/filters"
 
 /**
  * Search + multi-select facet filters, shared by the Board and List views so
- * both expose the same controls (status, type, priority, labels, origin) +
- * archived. Purely presentational: `labelOptions` is the one data-derived facet
- * (the rest come from static enums) and is passed in rather than read from
- * context here.
+ * both expose the same controls (status, type, priority, labels, epic, origin,
+ * assignee) + archived. Purely presentational: `labelOptions`, `epicOptions`
+ * and `assigneeOptions` are the data-derived facets (the rest come from static
+ * enums) and are passed in rather than read from context here.
  */
 export function FilterBar({
   filters,
   onChange,
   labelOptions,
+  epicOptions,
+  assigneeOptions,
   showArchived,
   onShowArchived,
 }: {
   filters: Filters;
   onChange: (f: Filters) => void;
   labelOptions: FilterOption[];
+  epicOptions: FilterOption[];
+  assigneeOptions: FilterOption[];
   showArchived: boolean;
   onShowArchived: (v: boolean) => void;
 }) {
@@ -36,6 +40,8 @@ export function FilterBar({
     (filters.priority.length ? 1 : 0) +
     (filters.origin.length ? 1 : 0) +
     (filters.labels.length ? 1 : 0) +
+    (filters.epic.length ? 1 : 0) +
+    (filters.assignee.length ? 1 : 0) +
     (filters.search.trim() ? 1 : 0) +
     (showArchived ? 1 : 0);
   const clearAll = () => {
@@ -87,6 +93,15 @@ export function FilterBar({
             onClear={() => set({ labels: [] })}
           />
         )}
+        {epicOptions.length > 0 && (
+          <MultiSelectFilter
+            label="Epic"
+            options={epicOptions}
+            selected={filters.epic}
+            onToggle={(v) => set({ epic: toggleStr(filters.epic, v) })}
+            onClear={() => set({ epic: [] })}
+          />
+        )}
         <MultiSelectFilter
           label="Origin"
           options={[
@@ -97,6 +112,15 @@ export function FilterBar({
           onToggle={(v) => set({ origin: toggleStr(filters.origin, v) })}
           onClear={() => set({ origin: [] })}
         />
+        {assigneeOptions.length > 0 && (
+          <MultiSelectFilter
+            label="Assignee"
+            options={assigneeOptions}
+            selected={filters.assignee}
+            onToggle={(v) => set({ assignee: toggleStr(filters.assignee, v) })}
+            onClear={() => set({ assignee: [] })}
+          />
+        )}
         <button
           onClick={() => onShowArchived(!showArchived)}
           title="Toggle archived"
