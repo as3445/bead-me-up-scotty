@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useBeads } from "@/hooks/use-beads";
 import { useBeadsStream } from "@/hooks/use-beads-stream";
 import { useLastView } from "@/hooks/use-last-view";
+import { useBeadParam } from "@/hooks/use-bead-param";
 import { useTheme } from "@/components/theme-provider";
 import { makeIndex } from "@/lib/beads-view";
 import { AppProvider } from "@/components/app-context";
@@ -70,6 +71,20 @@ export function AppShell({ projectId }: { projectId: string }) {
       return next;
     });
   }, [index]);
+
+  // Keep the visible bead addressable as `?bead=<id>`. Only the top of the
+  // trail goes in the URL, not the whole stack: the trail is a within-session
+  // navigation aid, and a shared link should land on the bead, not replay how
+  // the sender got there.
+  const applyFromUrl = React.useCallback((id: string | null) => setOpenStack(id ? [id] : []), []);
+  // A `?bead=` id that does not resolve — deleted, mistyped, or from another
+  // project — is dropped from the URL rather than left pointing at a drawer
+  // that can never open (the Sheet is gated on the bead existing in the index).
+  // Derived, not corrected in an effect, so this stays clear of setState-in-
+  // effect. Held while loading or after a fetch error, when an empty index says
+  // nothing about whether the bead exists.
+  const urlId = openId && (isLoading || error || index.has(openId)) ? openId : null;
+  useBeadParam(urlId, applyFromUrl);
   // Options object rather than positional args so future presets (assignee,
   // priority) can be added without churning every call site again.
   const openCreate = React.useCallback(
