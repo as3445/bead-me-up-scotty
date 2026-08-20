@@ -44,6 +44,7 @@ const NAV: { key: View; label: string; icon: string }[] = [
   { key: "activity", label: "Activity", icon: "comment" },
   { key: "needsyou", label: "Needs You", icon: "user" },
   { key: "health", label: "Health", icon: "bug" },
+  { key: "memories", label: "Memories", icon: "bot" },
   { key: "achievements", label: "Achievements", icon: "feature" },
   { key: "publish", label: "Publish", icon: "rocket" },
   { key: "settings", label: "Settings", icon: "settings" },

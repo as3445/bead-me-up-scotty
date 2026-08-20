@@ -13,6 +13,7 @@ import {
 } from "./schema";
 import type { BeadsStore, DoctorInfo } from "./store";
 import type { LintFinding } from "./health";
+import { parseMemories, type Memory } from "./memories";
 
 const pExecFile = promisify(execFile);
 const BD_BIN = process.env.BD_BIN || "bd";
@@ -299,6 +300,26 @@ export function createBdStore(repoPath: string): BeadsStore {
         await runBdRaw(["label", "add", id, "archived"], rw(actor));
         return show(id);
       });
+    },
+
+    /** `bd memories --json` -> a flat key/content map. */
+    async memories(): Promise<Memory[]> {
+      const d = await runBdJson<Record<string, unknown>>(["memories"], ro);
+      return parseMemories(d ?? {});
+    },
+
+    /**
+     * Store or update a memory. `--key` is ALWAYS passed, never omitted: with a
+     * bare positional that happens to name an existing key, `bd remember`
+     * RECALLS instead of storing, so an edit whose content matched a key would
+     * silently no-op. bd updates in place when the key already exists.
+     */
+    async remember(key: string, content: string, actor: string): Promise<void> {
+      await runBdRaw(["remember", content, "--key", key], rw(actor));
+    },
+
+    async forget(key: string, actor: string): Promise<void> {
+      await runBdRaw(["forget", key], rw(actor));
     },
 
     /** `bd lint --json` -> the per-bead template warnings. */

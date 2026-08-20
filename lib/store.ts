@@ -1,6 +1,7 @@
 import "server-only";
 import type { Bead, CreateInput, UpdateInput, DepType } from "./schema";
 import type { LintFinding } from "./health";
+import type { Memory } from "./memories";
 import { getProject, touchProject, DEMO_PROJECT, ConfigError } from "./config";
 import { createBdStore, isBdAvailable } from "./bd";
 import { demoStore } from "./demo-store";
@@ -38,6 +39,12 @@ export interface BeadsStore {
   createGate(blocks: string, reason: string | undefined, actor: string): Promise<Bead>;
   removeLabel(id: string, label: string, actor: string): Promise<Bead>;
   archive(id: string, actor: string): Promise<Bead>;
+  /** Durable `bd remember` notes, sorted by key. */
+  memories(): Promise<Memory[]>;
+  /** Store or update a memory by key (`bd remember --key`). */
+  remember(key: string, content: string, actor: string): Promise<void>;
+  /** Delete a memory by key (`bd forget`). */
+  forget(key: string, actor: string): Promise<void>;
   /** Template warnings per bead (`bd lint`). Empty for stores without lint. */
   lint(): Promise<LintFinding[]>;
   /** Dependency cycles (`bd dep cycles`); opaque payload, count is what matters. */

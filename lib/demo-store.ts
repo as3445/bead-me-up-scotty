@@ -1,6 +1,7 @@
 import "server-only";
 import { beadSchema, type Bead, type CreateInput, type UpdateInput, type DepType, type Dependency } from "./schema";
 import type { BeadsStore, DoctorInfo } from "./store";
+import { parseMemories } from "./memories";
 import { demoBeads } from "./demo-data";
 
 /**
@@ -17,6 +18,10 @@ function find(id: string): Bead {
   if (!b) throw new Error(`bead not found: ${id}`);
   return b;
 }
+
+const demoMemories: Record<string, string> = {
+  "demo-memory": "Memories are durable notes bd injects into every agent session. This one is in-memory only.",
+};
 
 export const demoStore: BeadsStore = {
   kind: "demo",
@@ -148,6 +153,15 @@ export const demoStore: BeadsStore = {
     if (!(b.labels ?? []).includes("archived")) b.labels = [...(b.labels ?? []), "archived"];
     b.updated_at = nowIso();
     return { ...b };
+  },
+  async memories() {
+    return parseMemories(demoMemories);
+  },
+  async remember(key: string, content: string) {
+    demoMemories[key] = content;
+  },
+  async forget(key: string) {
+    delete demoMemories[key];
   },
   // The demo store has no bd behind it, so there is nothing to lint and no
   // dependency graph to check. Empty, not an error.

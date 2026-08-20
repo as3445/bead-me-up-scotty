@@ -18,6 +18,7 @@ import { InsightsView } from "@/components/insights-view";
 import { ActivityView } from "@/components/activity-view";
 import { NeedsYouView } from "@/components/needs-you-view";
 import { HealthView } from "@/components/health-view";
+import { MemoriesView } from "@/components/memories-view";
 import { AchievementsView } from "@/components/achievements-view";
 import { PublishView } from "@/components/publish-view";
 import { SettingsView } from "@/components/settings-view";
@@ -191,6 +192,7 @@ export function AppShell({ projectId }: { projectId: string }) {
               {view === "activity" && <ActivityView />}
               {view === "needsyou" && <NeedsYouView />}
               {view === "health" && <HealthView />}
+              {view === "memories" && <MemoriesView />}
               {view === "achievements" && <AchievementsView />}
               {view === "publish" && <PublishView />}
               {view === "settings" && <SettingsView />}

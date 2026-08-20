@@ -13,6 +13,7 @@ export type View =
   | "activity"
   | "needsyou"
   | "health"
+  | "memories"
   | "achievements"
   | "publish"
   | "settings";
