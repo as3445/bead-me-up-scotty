@@ -19,6 +19,12 @@ import { ActivityView } from "@/components/activity-view";
 import { NeedsYouView } from "@/components/needs-you-view";
 import { HealthView } from "@/components/health-view";
 import { MemoriesView } from "@/components/memories-view";
+// PROTOTYPE (prototype/inflight-surface) — delete with the branch.
+import {
+  PrototypeFlight,
+  PrototypeSwitcher,
+  usePrototypeVariant,
+} from "@/components/prototype-flight";
 import { AchievementsView } from "@/components/achievements-view";
 import { PublishView } from "@/components/publish-view";
 import { SettingsView } from "@/components/settings-view";
@@ -142,6 +148,10 @@ export function AppShell({ projectId }: { projectId: string }) {
     return () => window.removeEventListener("keydown", handler);
   }, [openCreate, toggleTheme]);
 
+  // PROTOTYPE: ?variant=A|B|C swaps the rendered view for the in-flight
+  // variants, keeping the real sidebar, header and data around them.
+  const [variant, setVariant] = usePrototypeVariant();
+
   const errorMessage = error ? (error as Error).message : undefined;
 
   return (
@@ -183,6 +193,9 @@ export function AppShell({ projectId }: { projectId: string }) {
               </div>
             </div>
           ) : (
+            variant ? (
+              <PrototypeFlight variant={variant} />
+            ) : (
             <>
               {view === "board" && <Board />}
               {view === "list" && <ListView />}
@@ -197,7 +210,10 @@ export function AppShell({ projectId }: { projectId: string }) {
               {view === "publish" && <PublishView />}
               {view === "settings" && <SettingsView />}
             </>
+            )
           )}
+
+          {variant && <PrototypeSwitcher current={variant} onChange={setVariant} />}
 
           <BeadDetailDrawer
             openId={openId}
