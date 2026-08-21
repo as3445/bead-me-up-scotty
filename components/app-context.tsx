@@ -14,6 +14,7 @@ export type View =
   | "needsyou"
   | "health"
   | "memories"
+  | "flight"
   | "achievements"
   | "publish"
   | "settings";

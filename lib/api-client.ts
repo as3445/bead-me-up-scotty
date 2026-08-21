@@ -1,7 +1,13 @@
 import type { Bead, CreateInput, UpdateInput, DepType } from "./schema";
 import type { LintFinding, StructuralFinding } from "./health";
 import type { Memory } from "./memories";
+import type { Flight } from "./flight";
 import type { UpdateStatus, UpdateResult } from "./update-types";
+
+export interface FlightResponse extends Flight {
+  capturedAt: string | null;
+  ageMs: number | null;
+}
 
 export interface MemoriesResponse {
   memories: Memory[];
@@ -203,6 +209,7 @@ export const api = {
     request<Bead>(`${base(projectId)}/beads/${enc(id)}/archive`, { method: "POST" }),
   doctor: (projectId: string) => request<DoctorResponse>(`${base(projectId)}/doctor`),
   health: (projectId: string) => request<HealthResponse>(`${base(projectId)}/health`),
+  flight: (projectId: string) => request<FlightResponse>(`${base(projectId)}/flight`),
   memories: (projectId: string) => request<MemoriesResponse>(`${base(projectId)}/memories`),
   remember: (projectId: string, key: string, content: string) =>
     request<MemoriesResponse>(`${base(projectId)}/memories`, {

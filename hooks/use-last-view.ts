@@ -12,6 +12,7 @@ const VIEWS: View[] = [
   "needsyou",
   "health",
   "memories",
+  "flight",
   "achievements",
   "publish",
   "settings",

@@ -37,6 +37,7 @@ function openIssue(kind: "bug" | "feature") {
 
 const NAV: { key: View; label: string; icon: string }[] = [
   { key: "board", label: "Board", icon: "board" },
+  { key: "flight", label: "Flight", icon: "graph" },
   { key: "list", label: "List", icon: "list" },
   { key: "epics", label: "Epics", icon: "target" },
   { key: "graph", label: "Graph", icon: "graph" },
